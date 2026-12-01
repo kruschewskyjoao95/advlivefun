@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   assertPlatformCharge,
+  findIdentifiers,
+  identifierViolation,
   validateInformativeProfile,
 } from "./compliance";
 
@@ -34,5 +36,45 @@ describe("separação financeira", () => {
     expect(() => assertPlatformCharge("legal_fees")).toThrow(
       "não pode cobrar, reter ou repassar honorários",
     );
+  });
+});
+
+describe("bloqueio de identificadores", () => {
+  const find = (text: string) => findIdentifiers(text);
+
+  test("aceita resumo sem identificador", () => {
+    expect(find("Dúvida sobre rescisão de contrato de trabalho em 2024.")).toEqual([]);
+  });
+
+  test("detecta CPF formatado e sem pontuação", () => {
+    expect(find("meu CPF é 123.456.789-09")).toEqual(["CPF"]);
+    expect(find("cpf 52998224725")).toEqual(["CPF"]);
+  });
+
+  test("detecta telefone, e-mail e CNPJ", () => {
+    expect(find("liga (11) 98888-7777")).toEqual(["Telefone"]);
+    expect(find("+55 11 3456-7890")).toEqual(["Telefone"]);
+    expect(find("manda para joao@exemplo.com.br")).toEqual(["E-mail"]);
+    expect(find("empresa 12.345.678/0001-95")).toEqual(["Documento"]);
+  });
+
+  test("número de processo não vira telefone nem CPF", () => {
+    expect(find("processo 0001234-56.2024.8.26.0100")).toEqual([
+      "Número de processo",
+    ]);
+    expect(find("protocolo nº 2024/45678")).toEqual(["Número de processo"]);
+  });
+
+  test("devolve categorias únicas e nunca o valor", () => {
+    expect(find("123.456.789-09 e 987.654.321-00")).toEqual(["CPF"]);
+    expect(find("9998887776")).toEqual([]);
+    expect(find("ano 2024, valor 1500")).toEqual([]);
+  });
+
+  test("mensagem por categoria, sem o valor", () => {
+    expect(identifierViolation("CPF")).toBe(
+      "CPF não é permitido no resumo público.",
+    );
+    expect(identifierViolation("Número de processo")).not.toContain("0100");
   });
 });
