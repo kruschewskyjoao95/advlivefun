@@ -1,69 +1,154 @@
-import Image from "next/image";
+import Link from "next/link";
+import { PublicLayout } from "./_components/public-layout";
+
+const safeguards = [
+  {
+    number: "01",
+    title: "Resumo sob controle",
+    copy: "A pessoa revisa uma prévia e decide publicar somente um resumo sem nomes, documentos ou dados que identifiquem o caso.",
+  },
+  {
+    number: "02",
+    title: "Dois contatos no máximo",
+    copy: "Cada publicação admite no máximo duas abordagens. Depois disso, permanece visível com a indicação de limite atingido, sem ação.",
+  },
+  {
+    number: "03",
+    title: "Conversas separadas",
+    copy: "Cada advogado conversa apenas com a pessoa autora da publicação. Abrir um contato não formaliza contratação nem expõe a outra conversa.",
+  },
+];
+
+const steps = [
+  [
+    "Publique",
+    "Descreva a dúvida em poucas linhas, sem identificar pessoas ou processos.",
+  ],
+  [
+    "Receba",
+    "Até dois advogados verificados podem iniciar conversas independentes.",
+  ],
+  [
+    "Decida",
+    "Responda, compare ou encerre cada conversa sem obrigação de contratar.",
+  ],
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <PublicLayout>
+      <main id="conteudo">
+        <section className="hero shell">
+          <div className="hero-copy">
+            <p className="eyebrow">Piloto em validação</p>
+            <h1>
+              Conte a dúvida.
+              <br />
+              <em>Escolha quem responde.</em>
+            </h1>
+            <p className="hero-lede">
+              Uma proposta de mural privado para publicar um resumo jurídico e
+              receber o contato de, no máximo, dois advogados verificados.
+            </p>
+            <div className="hero-actions">
+              <Link className="button button-primary" href="/cadastro">
+                Quero participar do piloto
+              </Link>
+              <Link className="text-link" href="/como-funciona">
+                Ver como funciona <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+            <p className="disclosure">
+              Fluxo sujeito a revisão jurídica antes de receber casos reais. A
+              mensalidade proposta remunera o início de contato e não compra
+              preferência, indicação ou resultado.
+            </p>
+          </div>
+
+          <div className="hero-visual">
+            <div className="visual-header">
+              <span>Prévia do mural</span>
+              <span aria-hidden="true">↗</span>
+            </div>
+            {/* O roadmap só permite estados abstratos até a validação: sem narrativa jurídica ou dado pessoal inventado. */}
+            <article className="profile-card">
+              <div className="profile-top">
+                <span className="verified">Resumo autorizado</span>
+              </div>
+              <p className="profile-label">Área · UF</p>
+              <h2>Duas vagas</h2>
+              <p className="profile-bio">
+                Resumo minimizado, sem nomes, documentos ou dados que
+                identifiquem pessoas ou processos.
+              </p>
+              <dl>
+                <div>
+                  <dt>Estado</dt>
+                  <dd>2 contatos disponíveis</dd>
+                </div>
+                <div>
+                  <dt>Após um contato</dt>
+                  <dd>1 contato disponível</dd>
+                </div>
+                <div>
+                  <dt>Após dois contatos</dt>
+                  <dd>Limite de contatos atingido</dd>
+                </div>
+              </dl>
+              <p className="private-note">
+                <span aria-hidden="true">●</span> Conversas privadas e separadas
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="process shell" aria-labelledby="process-title">
+          <div className="process-intro">
+            <p className="eyebrow">Um fluxo simples</p>
+            <h2 id="process-title">Poucos contatos. Decisão com a pessoa.</h2>
+          </div>
+          <ol className="process-list">
+            {steps.map(([title, copy], index) => (
+              <li key={title}>
+                <span aria-hidden="true">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="trust-band" aria-labelledby="trust-title">
+          <div className="shell">
+            <p className="eyebrow" id="trust-title">
+              Limites visíveis desde a primeira tela
+            </p>
+            <div className="trust-grid">
+              {safeguards.map((item) => (
+                <article key={item.number}>
+                  <span>{item.number}</span>
+                  <h2>{item.title}</h2>
+                  <p>{item.copy}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="closing shell">
+          <div>
+            <p className="eyebrow">Construída para o exercício responsável</p>
+            <h2>
+              Um mural para organizar o primeiro contato,
+              <br />
+              sem vender prioridade ou decisão.
+            </h2>
+          </div>
+          <Link className="button button-light" href="/compliance">
+            Conhecer os limites de produto
+          </Link>
+        </section>
       </main>
-    </div>
+    </PublicLayout>
   );
 }

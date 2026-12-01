@@ -40,6 +40,8 @@ Defina `DATABASE_URL` para o PostgreSQL local, aplique as migrações e inicie o
 servidor:
 
 ```bash
+cp .env.example .env.local
+docker compose up -d postgres   # opcional: PostgreSQL na porta 55432
 bun run db:push
 bun dev
 ```
