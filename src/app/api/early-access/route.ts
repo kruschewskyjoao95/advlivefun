@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { earlyAccessRegistrations } from "@/server/db/schema";
 
-const registrationSchema = z.object({
+export const registrationSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.email().max(254),
   profileType: z.enum(["client", "lawyer"]),
