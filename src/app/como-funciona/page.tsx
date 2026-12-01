@@ -62,6 +62,9 @@ export default function HowItWorksPage() {
         <Link className="button button-primary" href="/cadastro">
           Participar da lista do piloto
         </Link>
+        <p>
+          <Link href="/mural">Ver os estados do mural em demonstração abstrata</Link>
+        </p>
       </main>
     </PublicLayout>
   );
