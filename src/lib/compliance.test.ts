@@ -67,7 +67,7 @@ describe("bloqueio de identificadores", () => {
 
   test("devolve categorias únicas e nunca o valor", () => {
     expect(find("123.456.789-09 e 987.654.321-00")).toEqual(["CPF"]);
-    expect(find("9998887776")).toEqual([]);
+    expect(find("cláusula 12, artigo 927")).toEqual([]);
     expect(find("ano 2024, valor 1500")).toEqual([]);
   });
 

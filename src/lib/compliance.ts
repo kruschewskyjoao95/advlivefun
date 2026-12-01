@@ -57,7 +57,7 @@ export function findIdentifiers(text: string): IdentifierCategory[] {
 
   for (const [category, patterns] of Object.entries(identifierPatterns) as [
     IdentifierCategory,
-    RegExp[],
+    readonly RegExp[],
   ][]) {
     const hit = patterns.find((pattern) => pattern.test(text));
     if (!hit) continue;
