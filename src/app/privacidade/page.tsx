@@ -13,9 +13,11 @@ export default function PrivacyPage() {
         <h1>Coletar menos. Compartilhar somente com finalidade.</h1>
         <p>
           Nesta fase inicial, a JurisAdv coleta apenas os dados fornecidos no
-          cadastro de acesso antecipado: nome, e-mail, tipo de perfil e
-          consentimento. A finalidade é informar sobre a evolução do acesso à
-          plataforma.
+          cadastro de acesso antecipado: nome, e-mail, tipo de perfil, estado
+          (UF), área de interesse e consentimento. A finalidade é informar
+          sobre a evolução do acesso à plataforma, escolher a UF e a área da
+          primeira turma e convidar para entrevistas de validação. Estado e
+          área não descrevem nenhum caso e não são tornados públicos.
         </p>
 
         <h2>Dados de casos jurídicos</h2>

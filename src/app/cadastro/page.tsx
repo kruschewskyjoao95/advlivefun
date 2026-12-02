@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { PublicLayout } from "../_components/public-layout";
+import { AREAS, UFS } from "@/lib/signup-options";
 
 type Status = { kind: "idle" | "success" | "error"; message: string };
 
@@ -55,7 +56,8 @@ export default function SignupPage() {
         <h1>Entre na construção.</h1>
         <p>
           Cadastre seu interesse no piloto. Não pedimos CPF, inscrição OAB,
-          documentos ou qualquer descrição de caso nesta etapa.
+          documentos ou qualquer descrição de caso nesta etapa. Estado e área
+          servem só para escolher onde começa a primeira turma.
         </p>
 
         <form className="form-shell" method="post" onSubmit={handleSubmit}>
@@ -118,6 +120,30 @@ export default function SignupPage() {
               </label>
             </div>
           </fieldset>
+
+          <div className="field">
+            <label htmlFor="uf">Estado (UF) *</label>
+            <select id="uf" name="uf" required>
+              <option value="">Selecione</option>
+              {UFS.map((uf) => (
+                <option key={uf} value={uf}>
+                  {uf}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="area">Área de interesse *</label>
+            <select id="area" name="area" required>
+              <option value="">Selecione</option>
+              {AREAS.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="checkbox-field">
             <input id="privacy-consent" name="privacyConsent" type="checkbox" />

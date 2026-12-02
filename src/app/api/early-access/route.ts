@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { earlyAccessRegistrations } from "@/server/db/schema";
+import { AREAS, UFS } from "@/lib/signup-options";
 
 export const registrationSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.email().max(254),
   profileType: z.enum(["client", "lawyer"]),
+  uf: z.enum(UFS),
+  area: z.enum(AREAS),
   privacyConsent: z.literal("on"),
   website: z.string().max(0).optional(),
 });
@@ -21,7 +24,9 @@ async function persistRegistration(registration: Registration) {
       name: registration.name,
       email: registration.email.toLowerCase(),
       profileType: registration.profileType,
-      privacyConsentVersion: "early-access-v1",
+      uf: registration.uf,
+      area: registration.area,
+      privacyConsentVersion: "early-access-v2",
     })
     .onConflictDoNothing();
 }
