@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { PublicLayout } from "../_components/public-layout";
-import { AREAS, UFS } from "@/lib/signup-options";
+import { AREAS, CITIES } from "@/lib/signup-options";
 
 type Status = { kind: "idle" | "success" | "error"; message: string };
 
@@ -56,7 +56,7 @@ export default function SignupPage() {
         <h1>Entre na construção.</h1>
         <p>
           Cadastre seu interesse no piloto. Não pedimos CPF, inscrição OAB,
-          documentos ou qualquer descrição de caso nesta etapa. Estado e área
+          documentos ou qualquer descrição de caso nesta etapa. Cidade e área
           servem só para escolher onde começa a primeira turma.
         </p>
 
@@ -122,12 +122,12 @@ export default function SignupPage() {
           </fieldset>
 
           <div className="field">
-            <label htmlFor="uf">Estado (UF) *</label>
-            <select id="uf" name="uf" required>
+            <label htmlFor="city">Cidade *</label>
+            <select id="city" name="city" required>
               <option value="">Selecione</option>
-              {UFS.map((uf) => (
-                <option key={uf} value={uf}>
-                  {uf}
+              {CITIES.map((city) => (
+                <option key={city} value={city}>
+                  {city}
                 </option>
               ))}
             </select>

@@ -15,6 +15,13 @@
       "when": 1796173612263,
       "tag": "0001_medical_excalibur",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796173612264,
+      "tag": "0002_city_drop_uf",
+      "breakpoints": true
     }
   ]
 }

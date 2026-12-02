@@ -34,8 +34,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "uf": {
-          "name": "uf",
+        "city": {
+          "name": "city",
           "type": "text",
           "primaryKey": false,
           "notNull": false

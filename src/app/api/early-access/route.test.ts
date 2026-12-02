@@ -34,7 +34,7 @@ describe("POST /api/early-access", () => {
           name: "Pessoa Exemplo",
           email: "pessoa@example.com",
           profileType: "client",
-          uf: "SP",
+          city: "São Paulo (SP)",
           area: "Trabalhista",
           website: "",
         }),
@@ -48,7 +48,7 @@ describe("POST /api/early-access", () => {
     });
   });
 
-  test("responde 422 quando UF ou área estão fora da lista", async () => {
+  test("responde 422 quando cidade ou área estão fora da lista", async () => {
     const base = {
       name: "Pessoa Teste",
       email: "pessoa@example.com",
@@ -57,11 +57,11 @@ describe("POST /api/early-access", () => {
       website: "",
     };
 
-    for (const invalid of [{ uf: "XX" }, { area: "Descrição livre de um caso" }]) {
+    for (const invalid of [{ city: "Ipatinga" }, { area: "Descrição livre de um caso" }]) {
       const response = await POST(
         new Request("http://localhost/api/early-access", {
           method: "POST",
-          body: JSON.stringify({ ...base, uf: "SP", area: "Trabalhista", ...invalid }),
+          body: JSON.stringify({ ...base, city: "São Paulo (SP)", area: "Trabalhista", ...invalid }),
         }),
       );
 
@@ -78,7 +78,7 @@ describe("POST /api/early-access", () => {
           name: "Pessoa Exemplo",
           email: "pessoa@example.com",
           profileType: "client",
-          uf: "SP",
+          city: "São Paulo (SP)",
           area: "Trabalhista",
           privacyConsent: "on",
           website: "",
@@ -110,7 +110,7 @@ describe("POST /api/early-access", () => {
             name,
             email,
             profileType: "client",
-            uf: "SP",
+            city: "São Paulo (SP)",
             area: "Trabalhista",
             privacyConsent: "on",
             website: "",

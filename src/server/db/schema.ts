@@ -10,7 +10,7 @@ export const earlyAccessRegistrations = pgTable(
     email: text("email").notNull().unique(),
     profileType: profileType("profile_type").notNull(),
     // Opcional só para preservar cadastros anteriores a esses campos.
-    uf: text("uf"),
+    city: text("city"),
     area: text("area"),
     privacyConsentVersion: text("privacy_consent_version").notNull(),
     consentedAt: timestamp("consented_at", { withTimezone: true })
