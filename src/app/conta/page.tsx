@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PublicLayout } from "../_components/public-layout";
 import { SignOut } from "./sign-out";
 import { requireSession } from "@/modules/access/session";
@@ -32,6 +33,21 @@ export default async function AccountPage() {
                 : "Ainda não escolhido"}
           </dd>
         </dl>
+        <p>
+          {user.role === "lawyer" && (
+            <Link className="button button-primary" href="/mural">
+              Ver mural de clientes
+            </Link>
+          )}
+          {user.role === "client" && (
+            <Link className="button button-primary" href="/publicar">
+              Publicar uma dúvida
+            </Link>
+          )}{" "}
+          <Link className="button" href="/conversas">
+            Minhas conversas
+          </Link>
+        </p>
         <SignOut />
       </main>
     </PublicLayout>

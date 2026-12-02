@@ -1,84 +1,92 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PublicLayout } from "../_components/public-layout";
+import { requireRole } from "@/modules/access/session";
+import { listPublications, MAX_CONTACTS } from "@/modules/case-board";
+import { AREAS } from "@/lib/signup-options";
 
-export const metadata: Metadata = {
-  title: "Demonstração do mural",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Mural", robots: { index: false } };
+export const instant = false;
 
-const states = [
-  {
-    title: "Nenhum contato",
-    card: "Área · UF · resumo autorizado · “2 contatos disponíveis”.",
-    action: "Assinante redige uma primeira abordagem. Ver ou rascunhar não ocupa vaga nem saldo.",
-    open: true,
-  },
-  {
-    title: "Um contato",
-    card: "O mesmo cartão, com “1 contato disponível”.",
-    action: "Outro advogado pode iniciar uma conversa; quem já participou usa a própria caixa.",
-    open: true,
-  },
-  {
-    title: "Dois contatos",
-    card: "O cartão permanece na ordem, com “Limite de contatos atingido”.",
-    action: "Sem link, botão ou abertura por URL. Os participantes seguem nas conversas existentes.",
-    open: false,
-  },
-  {
-    title: "Publicação retirada",
-    card: "O cartão sai do mural.",
-    action: "URL salva deixa de abrir o caso; as conversas existentes seguem a própria retenção.",
-    open: false,
-  },
-];
+type Search = { q?: string; area?: string };
 
-export default function BoardDemoPage() {
+export default async function BoardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Search>;
+}) {
+  const session = await requireRole("lawyer");
+  if (!session) redirect("/entrar");
+
+  const { q = "", area = "" } = await searchParams;
+  const publications = await listPublications({ q, area });
+
   return (
     <PublicLayout>
-      <main className="content-page" id="conteudo">
-        <p className="eyebrow">Demonstração abstrata</p>
-        <h1>Os quatro estados do mural.</h1>
+      <main className="content-page wide" id="conteudo">
+        <p className="eyebrow">Advogado</p>
+        <h1>Mural de dúvidas.</h1>
         <p>
-          Esta página mostra só os estados previstos no roadmap. Não há casos,
-          pessoas nem advogados reais ou inventados, e nenhum envio acontece
-          aqui. O fluxo depende de revisão jurídica antes de existir.
+          Resumos publicados por clientes. Você pode iniciar uma conversa em
+          cada um; cada publicação aceita até {MAX_CONTACTS} advogados.
         </p>
 
-        <ol className="process-list">
-          {states.map((state, index) => (
-            <li key={state.title} data-state={state.title}>
-              <span aria-hidden="true">0{index + 1}</span>
-              <h3>{state.title}</h3>
-              <div>
-                <p>
-                  <strong>Cartão:</strong> {state.card}
-                  <br />
-                  <strong>Ação:</strong> {state.action}
-                </p>
-                {state.open && (
-                  <details>
-                    <summary className="button button-primary">
-                      Redigir primeira abordagem
-                    </summary>
-                    <p>
-                      Protótipo: a abordagem consumiria um contato somente ao
-                      criar a conversa. Nada é enviado.
-                    </p>
-                  </details>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <form className="form-shell" method="get" action="/mural">
+          <div className="field">
+            <label htmlFor="q">Buscar</label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Palavras do resumo ou da cidade"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="area">Área</label>
+            <select id="area" name="area" defaultValue={area}>
+              <option value="">Todas</option>
+              {AREAS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button className="button button-primary" type="submit">
+            Filtrar
+          </button>
+        </form>
 
-        <div className="notice">
-          <p>
-            Um advogado ocupa no máximo uma vaga por publicação. Encerrar a
-            conversa não devolve a vaga, e retirar a publicação não apaga as
-            conversas existentes.
-          </p>
-        </div>
+        {publications.length === 0 && <p>Nenhuma publicação encontrada.</p>}
+
+        <ul className="card-grid" aria-label="Publicações">
+          {publications.map((item) => {
+            const left = MAX_CONTACTS - Number(item.contacts);
+            return (
+              <li key={item.id} className="profile-card">
+                <p className="profile-label">
+                  {item.area} · {item.city}/{item.uf}
+                </p>
+                <p>{item.summary}</p>
+                <p className="disclosure">
+                  {left === 0
+                    ? "Limite de contatos atingido"
+                    : `${left} ${left === 1 ? "contato disponível" : "contatos disponíveis"}`}
+                </p>
+                {left > 0 && (
+                  <Link
+                    className="button button-primary"
+                    href={`/conversas/nova?publicacao=${item.id}`}
+                  >
+                    Iniciar conversa
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </main>
     </PublicLayout>
   );

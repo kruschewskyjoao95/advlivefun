@@ -5,6 +5,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -122,3 +123,55 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+// Etapa 3 e 6: publicações, conversas e mensagens.
+export const casePublications = pgTable("case_publications", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  authorId: text("author_id")
+    .notNull()
+    .references(() => user.id),
+  area: text("area").notNull(),
+  uf: text("uf").notNull(),
+  city: text("city").notNull(),
+  summary: text("summary").notNull(),
+  consentVersion: text("consent_version").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    publicationId: uuid("publication_id")
+      .notNull()
+      .references(() => casePublications.id),
+    lawyerId: text("lawyer_id")
+      .notNull()
+      .references(() => user.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    unique("conversations_publication_lawyer_unique").on(
+      table.publicationId,
+      table.lawyerId,
+    ),
+  ],
+);
+
+export const messages = pgTable("messages", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  conversationId: uuid("conversation_id")
+    .notNull()
+    .references(() => conversations.id),
+  senderId: text("sender_id")
+    .notNull()
+    .references(() => user.id),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});

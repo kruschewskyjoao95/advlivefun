@@ -23,13 +23,4 @@ describe("páginas públicas", () => {
     expect(page).toContain("Limite de contatos atingido");
     expect(page).not.toMatch(/fict[ií]ci|exemplo/i);
   });
-
-  test("o mural em limite atingido não oferece ação", async () => {
-    const page = await source("src/app/mural/page.tsx");
-    const limited = page.slice(page.indexOf('title: "Dois contatos"'), page.indexOf("export default"));
-
-    expect(limited).toContain("Limite de contatos atingido");
-    expect(limited).not.toContain("open: true");
-    expect(page).not.toMatch(/fict[ií]ci|exemplo/i);
-  });
 });

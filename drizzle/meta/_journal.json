@@ -29,6 +29,13 @@
       "when": 1796251427801,
       "tag": "0003_better_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796252446220,
+      "tag": "0004_publicacoes_conversas",
+      "breakpoints": true
     }
   ]
 }

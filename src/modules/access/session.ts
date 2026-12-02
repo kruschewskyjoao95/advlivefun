@@ -22,3 +22,13 @@ export async function setOwnRole(role: Role) {
   await db.update(user).set({ role }).where(eq(user.id, session.user.id));
   return true;
 }
+
+/** Sessão exigindo um papel; devolve null se não houver sessão ou o papel divergir. */
+export async function requireRole(role: Role) {
+  const session = await requireSession();
+  return session?.user.role === role ? session : null;
+}
+
+export function forbidden() {
+  return Response.json({ message: "Acesso negado." }, { status: 403 });
+}
