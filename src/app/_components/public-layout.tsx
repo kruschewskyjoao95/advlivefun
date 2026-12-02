@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AuthNav } from "./auth-nav";
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,6 +18,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Navegação principal">
           <Link href="/como-funciona">Como funciona</Link>
           <Link href="/compliance">Compliance</Link>
+          <AuthNav />
           <Link className="nav-cta" href="/cadastro">
             Solicitar acesso
           </Link>

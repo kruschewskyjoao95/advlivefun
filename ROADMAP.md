@@ -36,6 +36,14 @@ PostgreSQL versionado com Drizzle e teste de não vazamento no cadastro. Ainda
 não existem autenticação, mural, verificação OAB, checkout, endpoint Stripe,
 persistência idempotente de eventos, saldo de contatos ou conversas.
 
+**Identidade para teste — iniciada em 2/12/2026.** A pedido do responsável, a
+Etapa 2 começou antes dos gates para permitir teste local: login por link
+mágico com Better Auth, papel `client`/`lawyer` escolhido na entrada e página
+`/conta`. Em desenvolvimento o link aparece na tela em vez de ser enviado por
+e-mail. Isso não autoriza receber caso real nem cobrar; os gates continuam
+valendo. Pendentes do ADR 0001: confirmação do link por POST, rate limiting,
+RLS, CPF/HMAC, verificação OAB e papéis internos.
+
 ### Ponto de retomada — 2026-11-20
 
 O projeto está na **Etapa 1 · Validação**, aguardando aprendizado externo; não
