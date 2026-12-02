@@ -367,6 +367,42 @@ O art. 7º, §5º, exige consentimento específico para comunicação ou compart
 27. A relação contratual entre a plataforma e o advogado assinante é puramente empresarial/civil ou pode atrair o CDC sob a teoria finalista mitigada?
 28. Confirmar na publicação original do DOU/ANPD a redação vigente da Resolução CD/ANPD 15/2024 (prazos dos arts. 6º e 9º, critérios de risco ou dano relevante, complementação e registro interno de incidentes) e se o JurisAdv se enquadraria como agente de tratamento de pequeno porte (prazo em dobro) ou se o tratamento de dados sensíveis/sigilo profissional caracteriza alto risco e afasta esse benefício.
 
+### Perguntas adicionadas em 1º de dezembro de 2026 (ver Seção 11)
+
+29. A validação da inscrição OAB por Certificado Digital ICP-Brasil é método autorizado, confiável e auditável para substituir ou complementar a conferência manual prevista no ADR 0001? Exige convênio, fornecedor ou apenas o padrão e-OAB? O que o registro de verificação precisa conter?
+30. Uma mesma demanda aberta a vários advogados que disputam o primeiro contato agrava, atenua ou é indiferente ao enquadramento na Ementa 086/2025/OEP, em comparação com o limite de dois contatos do JurisAdv?
+31. Um consentimento genérico, dado no cadastro, basta para compartilhar nome, e-mail e telefone com advogados cadastrados? Quais elementos (destinatários, finalidade, versão do aviso, revogação) o parecer exige do aviso do JurisAdv?
+32. Há prazo mínimo de arrependimento da assinatura e dever de aviso antes de cancelar por atraso, considerando a resposta à pergunta 25 (CDC)?
+
 ## 10. Recomendação final de produto
 
 **Inferência/recomendação, não parecer:** até revisão especializada, evitar o lançamento de mural coletivo com venda de acesso a contatos e prospecção ativa. Se houver experimentação, priorizar um fluxo restrito, solicitado e controlado pelo potencial cliente, com minimização de dados, ausência de oferta promocional e compartilhamento somente após uma escolha concreta. Mesmo esse desenho deve ser submetido à análise ética porque a Ementa 086/2025/OEP alcança expressamente a intermediação da escolha em ambiente massificado.
+
+## 11. Decisões de produto revisadas em 1º de dezembro de 2026
+
+**Natureza e limite.** Esta seção registra somente decisões e pendências do
+JurisAdv, tomadas após comparar o desenho com modelos de mercado de
+intermediação entre clientes e advogados. Este documento não cita nem avalia
+nenhum concorrente: a existência de modelo semelhante em operação prova que
+há mercado e **não prova que a OAB o aceite**. Nenhuma linha abaixo autoriza
+código antes dos gates do `ROADMAP.md`.
+
+| Tema | Decisão | Onde fica |
+|---|---|---|
+| Abrir uma conversa a partir de uma demanda | **Já desenhado.** `Contact.start` ocupa vaga, debita, cria conversa e grava a primeira mensagem numa transação | ADR 0003, Etapa 5 |
+| Inscrição OAB verificada para iniciar contato | **Já desenhado** como conferência manual e rechecagem | ADR 0001, Etapa 2 |
+| Certificado Digital como forma de verificação | **Pendente.** Pergunta 29; só entra como opção, após o parecer, com ADR próprio | — |
+| Crédito inutilizável sem pagamento ou com OAB vencida | **Já desenhado** (falha fechada, rechecagem) | ADR 0001 e 0003 |
+| Saldo expira ao cancelar, sem reposição | **Já desenhado** (expira no fim do ciclo pago) | ADR 0003 |
+| Extrato e validade do saldo | **Incorporar.** Saldo como livro de lotes (quantidade, aquisição e expiração; consumo pelo lote mais antigo) no lugar de coluna única | Revisão do ADR 0003 |
+| Restituição de contato | **Reduzir.** Só identidade falsa ou publicação spam; pedido em 15 dias; decisão do papel `moderation`; devolve o saldo e nunca a vaga | Revisão do ADR 0003 e 0004 |
+| Indicação de conta verificada no cartão | **Incorporar com texto honesto.** Toda cliente entra por link mágico: “e-mail verificado”, nunca “identidade comprovada” | ADR 0002 |
+| Contatos como complemento do plano | **Pesquisar.** Terceiro formato de preço nas entrevistas, ao lado de 5/10/25 | Etapa 1 |
+| Arrependimento e aviso antes de cancelar por atraso | **Pendente.** Pergunta 32 | ADR 0003 |
+| Arquivar cartão sem consumir vaga | **Adiar.** Não entra no MVP | — |
+| Preço variável por demanda e filtro por valor da causa | **Recusar.** É precificação por oportunidade | `ROADMAP.md`, Planos |
+| Revelar telefone ou levar a conversa para fora da plataforma | **Recusar.** Identificadores ficam fora do mural; exigiria consentimento e base legal novos | ADR 0002 |
+| Alerta de nova demanda a advogado e filtro “sem resposta” | **Recusar até o parecer.** É a pergunta 8 | `ROADMAP.md`, Conteúdo e moderação |
+| Vários membros de um escritório na mesma conversa | **Recusar no MVP.** Quebra o isolamento de um advogado por vaga | ADR 0004 |
+| Direcionamento automático de demanda por área | **Recusar.** Triagem pela plataforma é vedada | `ROADMAP.md`, gate |
+| Mudar preço e funcionalidade por usuário sem aviso | **Recusar.** Preço e copy passam por revisão antes | `ROADMAP.md`, Planos |
