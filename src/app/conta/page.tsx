@@ -6,6 +6,9 @@ import { redirect } from "next/navigation";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
+// A página depende da sessão da requisição, então não pode ser pré-renderizada.
+export const instant = false;
+
 export default async function AccountPage() {
   const session = await requireSession();
   if (!session) redirect("/entrar");
