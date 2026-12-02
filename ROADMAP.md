@@ -28,6 +28,8 @@ preliminar: o desenho atual, com mural, mensalidade por contatos e primeira
 abordagem pelo advogado, apresenta **risco ético elevado**. Ele permanece
 especificado, mas bloqueado pelo gate. Detalhes em
 [docs/research/oab-lgpd-mural-contatos.md](docs/research/oab-lgpd-mural-contatos.md).
+A Seção 11 dessa pesquisa registra as decisões de produto revisadas em
+1º/12/2026 e as pendências que dependem do parecer.
 
 O repositório contém uma landing page, cadastro de interesse, esquema mínimo
 PostgreSQL versionado com Drizzle e teste de não vazamento no cadastro. Ainda
