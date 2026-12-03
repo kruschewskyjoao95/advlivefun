@@ -13,8 +13,9 @@ está em [`ROADMAP.md`](ROADMAP.md); as decisões detalhadas estão em
 ## Estado do projeto
 
 O repositório contém landing page, cadastro nacional de interesse, persistência
-PostgreSQL com Drizzle e correção de logging seguro no endpoint de cadastro.
-Não existe checkout ou cobrança real; tampouco autenticação, mural,
+PostgreSQL com Drizzle, correção de logging seguro no endpoint de cadastro
+e login por e-mail e senha (Better Auth) para teste local.
+Não existe checkout ou cobrança real; tampouco mural,
 verificação OAB, mensagens ou saldo de contatos.
 
 A conta Stripe ainda não foi criada. Integração futura depende da conta,

@@ -69,6 +69,9 @@ export function findIdentifiers(text: string): IdentifierCategory[] {
   return found;
 }
 
-export function identifierViolation(category: IdentifierCategory) {
-  return `${category} não é permitido no resumo público.`;
+export function identifierViolation(
+  category: IdentifierCategory,
+  place = "no resumo público",
+) {
+  return `${category} não é permitido ${place}.`;
 }

@@ -34,6 +34,8 @@ describe("POST /api/early-access", () => {
           name: "Pessoa Exemplo",
           email: "pessoa@example.com",
           profileType: "client",
+          city: "São Paulo (SP)",
+          area: "Trabalhista",
           website: "",
         }),
       }),
@@ -46,6 +48,27 @@ describe("POST /api/early-access", () => {
     });
   });
 
+  test("responde 422 quando cidade ou área estão fora da lista", async () => {
+    const base = {
+      name: "Pessoa Teste",
+      email: "pessoa@example.com",
+      profileType: "client",
+      privacyConsent: "on",
+      website: "",
+    };
+
+    for (const invalid of [{ city: "Ipatinga" }, { area: "Descrição livre de um caso" }]) {
+      const response = await POST(
+        new Request("http://localhost/api/early-access", {
+          method: "POST",
+          body: JSON.stringify({ ...base, city: "São Paulo (SP)", area: "Trabalhista", ...invalid }),
+        }),
+      );
+
+      expect(response.status).toBe(422);
+    }
+  });
+
   test("responde 503 quando o banco ainda não está configurado", async () => {
     delete process.env.DATABASE_URL;
     const response = await POST(
@@ -55,6 +78,8 @@ describe("POST /api/early-access", () => {
           name: "Pessoa Exemplo",
           email: "pessoa@example.com",
           profileType: "client",
+          city: "São Paulo (SP)",
+          area: "Trabalhista",
           privacyConsent: "on",
           website: "",
         }),
@@ -85,6 +110,8 @@ describe("POST /api/early-access", () => {
             name,
             email,
             profileType: "client",
+            city: "São Paulo (SP)",
+            area: "Trabalhista",
             privacyConsent: "on",
             website: "",
           }),

@@ -126,14 +126,14 @@ Publicar exige um ato separado de salvar rascunho. O consentimento registra:
 - autora;
 - versão e texto do aviso exibido;
 - finalidade;
-- público elegível: advogados autenticados, verificados e filtrados pela UF
-  e categoria da publicação;
+- público elegível: advogados autenticados, verificados e filtrados pela UF,
+  cidade e categoria da publicação;
 - data/hora;
 - canal e endereço de versão da política;
 - assinatura ou hash dos campos confirmados.
 
-Alterações posteriores no resumo, área, UF, finalidade ou versão do aviso
-invalidam o consentimento publicado. O caso volta a `draft` ou exige nova
+Alterações posteriores no resumo, área, UF, cidade, finalidade ou versão do
+aviso invalidam o consentimento publicado. O caso volta a `draft` ou exige nova
 confirmação explícita antes de voltar ao mural.
 
 Uma checkbox genérica, aceite dos termos ou consentimento dado no cadastro não
@@ -146,6 +146,7 @@ autoriza publicação.
 - ID público;
 - área;
 - UF;
+- cidade;
 - resumo público autorizado;
 - data de publicação;
 - disponibilidade de vagas;
@@ -252,7 +253,7 @@ moderação.
 
 1. Salvar rascunho ou prévia não cria card legível por advogado.
 2. Publicar sem consentimento específico ou com versão antiga falha.
-3. Alterar resumo, área ou UF invalida o consentimento anterior.
+3. Alterar resumo, área, UF ou cidade invalida o consentimento anterior.
 4. Um CPF digitado no onboarding não é bloqueado por essa regra; o mesmo CPF
    no resumo público é bloqueado sem ecoar seu valor.
 5. `listAvailable` nunca retorna autora, e-mail, CPF, rascunho, mensagem ou
