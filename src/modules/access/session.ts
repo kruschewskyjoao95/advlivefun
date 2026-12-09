@@ -1,34 +1,39 @@
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { z } from "zod";
+import { notFound, redirect } from "next/navigation";
+import { auth } from "@/infra/auth/auth";
 import { db } from "@/server/db";
 import { user } from "@/server/db/schema";
-import { auth } from "@/infra/auth/auth";
-import { eq } from "drizzle-orm";
 
-export const ROLES = ["client", "lawyer"] as const;
-export type Role = (typeof ROLES)[number];
+export type Role = "client" | "lawyer" | "admin";
+export type Actor = typeof user.$inferSelect;
 
-export const roleSchema = z.object({ role: z.enum(ROLES) });
-
-export async function requireSession() {
-  return auth.api.getSession({ headers: await headers() });
+export async function currentActor(): Promise<Actor | null> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const [row] = await db.select().from(user).where(eq(user.id, session.user.id));
+  return row ?? null;
 }
 
-/** Deriva o ator da sessão; o papel vem do corpo, já validado na rota. */
-export async function setOwnRole(role: Role) {
-  const session = await requireSession();
-  if (!session) return false;
-
-  await db.update(user).set({ role }).where(eq(user.id, session.user.id));
-  return true;
+export function isSuspended(actor: Actor, now = new Date()) {
+  return (
+    !!actor.removedAt || (!!actor.suspendedUntil && actor.suspendedUntil > now)
+  );
 }
 
-/** Sessão exigindo um papel; devolve null se não houver sessão ou o papel divergir. */
-export async function requireRole(role: Role) {
-  const session = await requireSession();
-  return session?.user.role === role ? session : null;
+/** Só devolve quem pode usar a plataforma; o resto é redirecionado. */
+export async function activeActor(): Promise<Actor> {
+  const actor = await currentActor();
+  if (!actor) redirect("/entrar");
+  if (isSuspended(actor)) redirect("/suspenso");
+  if (actor.role !== "admin" && actor.validationStatus !== "approved") {
+    redirect("/conta");
+  }
+  return actor;
 }
 
-export function forbidden() {
-  return Response.json({ message: "Acesso negado." }, { status: 403 });
+export async function adminActor(): Promise<Actor> {
+  const actor = await currentActor();
+  if (!actor || actor.role !== "admin") notFound();
+  return actor;
 }

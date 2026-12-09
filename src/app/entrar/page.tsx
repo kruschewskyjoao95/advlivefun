@@ -1,167 +1,117 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { UFS } from "@/lib/rules";
+import { currentActor, isSuspended } from "@/modules/access/session";
+import { ActionForm } from "../_components/form";
+import { Site } from "../_components/site";
+import { criarConta, entrar } from "../actions";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { PublicLayout } from "../_components/public-layout";
-import { authClient } from "@/lib/auth-client";
+export const metadata: Metadata = { title: "Entrar" };
+export const instant = false;
 
-type Mode = "signin" | "signup";
-type Status = { kind: "idle" | "success" | "error"; message: string };
-
-export default function LoginPage() {
-  const router = useRouter();
-  const [mode, setMode] = useState<Mode>("signin");
-  const [status, setStatus] = useState<Status>({ kind: "idle", message: "" });
-  const [sending, setSending] = useState(false);
-  const signingUp = mode === "signup";
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSending(true);
-    setStatus({ kind: "idle", message: "" });
-
-    const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
-    const email = String(data.email ?? "");
-    const password = String(data.password ?? "");
-
-    try {
-      const result = signingUp
-        ? await authClient.signUp.email({
-            name: String(data.name ?? ""),
-            email,
-            password,
-          })
-        : await authClient.signIn.email({ email, password });
-
-      if (result.error) {
-        throw new Error(
-          result.error.message ?? "Não foi possível entrar. Tente de novo.",
-        );
-      }
-
-      // O papel vem do formulário, mas só é gravado pelo servidor, com sessão.
-      if (signingUp) {
-        const role = await fetch("/api/acesso/papel", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role: data.role }),
-        });
-        if (!role.ok) throw new Error("Não foi possível salvar seu perfil.");
-      }
-
-      router.replace("/conta");
-      router.refresh();
-    } catch (error) {
-      setStatus({
-        kind: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Não foi possível concluir. Tente de novo.",
-      });
-    } finally {
-      setSending(false);
-    }
-  }
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modo?: string }>;
+}) {
+  const actor = await currentActor();
+  if (actor) redirect(isSuspended(actor) ? "/suspenso" : "/");
+  const signup = (await searchParams).modo === "cadastro";
 
   return (
-    <PublicLayout>
-      <main className="content-page" id="conteudo">
-        <p className="eyebrow">Acesso</p>
-        <h1>{signingUp ? "Crie sua conta." : "Entre com seu e-mail e senha."}</h1>
-        <p>
-          {signingUp ? "Já tem conta? " : "Ainda não tem conta? "}
-          <button
-            type="button"
-            className="button button-light"
-            onClick={() => {
-              setMode(signingUp ? "signin" : "signup");
-              setStatus({ kind: "idle", message: "" });
-            }}
-          >
-            {signingUp ? "Entrar" : "Criar conta"}
-          </button>
-        </p>
-
-        <form className="form-shell" method="post" onSubmit={handleSubmit}>
-          {signingUp && (
-            <div className="field">
-              <label htmlFor="name">Nome completo *</label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                maxLength={120}
-                required
-              />
-            </div>
-          )}
-
-          <div className="field">
-            <label htmlFor="email">E-mail *</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              spellCheck={false}
-              autoCapitalize="none"
-              maxLength={254}
-              required
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="password">Senha *</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete={signingUp ? "new-password" : "current-password"}
-              minLength={8}
-              required
-            />
-          </div>
-
-          {signingUp && (
-            <fieldset className="field">
-              <legend>Como você vai usar o JurisAdv? *</legend>
-              <div className="choice-list">
+    <Site>
+      <main className="page page-narrow" id="conteudo">
+        {signup ? (
+          <>
+            <p className="eyebrow">Convite</p>
+            <h1>Criar conta</h1>
+            <p className="lead">
+              O acesso é restrito a convidados. CPF e telefone são usados só
+              para validação e segurança (não aparecem no feed); nome completo e
+              número/UF da OAB do advogado são exibidos ao destinatário na
+              conversa (CED, art. 44).
+            </p>
+            <ActionForm action={criarConta} submit="Criar conta e entrar">
+              <label className="field">
+                Código de convite *
+                <input name="invite" type="text" required autoComplete="off" />
+              </label>
+              <fieldset className="field">
+                <legend>Como você vai usar o JurisAdv? *</legend>
                 <label className="choice">
                   <input name="role" type="radio" value="client" required />
-                  Quero publicar uma dúvida (cliente)
+                  Quero publicar uma dúvida
                 </label>
                 <label className="choice">
                   <input name="role" type="radio" value="lawyer" />
-                  Quero atuar como advogado(a)
+                  Sou advogado(a)
                 </label>
-              </div>
-            </fieldset>
-          )}
-
-          <button
-            className="button button-primary"
-            type="submit"
-            disabled={sending}
-          >
-            {sending
-              ? "Aguarde…"
-              : signingUp
-                ? "Criar conta e entrar"
-                : "Entrar"}
-          </button>
-          <p
-            className="form-status"
-            data-error={status.kind === "error"}
-            role="status"
-            aria-live="polite"
-          >
-            {status.message}
-          </p>
-        </form>
+              </fieldset>
+              <label className="field">
+                Nome completo *
+                <input name="name" type="text" autoComplete="name" maxLength={120} required />
+              </label>
+              <label className="field">
+                E-mail *
+                <input name="email" type="email" autoComplete="email" required />
+              </label>
+              <label className="field">
+                Senha (mínimo 8 caracteres) *
+                <input name="password" type="password" autoComplete="new-password" minLength={8} required />
+              </label>
+              <label className="field">
+                CPF *
+                <input name="cpf" type="text" inputMode="numeric" required />
+              </label>
+              <label className="field">
+                Telefone com DDD *
+                <input name="phone" type="tel" autoComplete="tel" required />
+              </label>
+              <label className="field">
+                Número da OAB (só advogados)
+                <input name="oabNumber" type="text" inputMode="numeric" />
+              </label>
+              <label className="field">
+                UF da OAB (só advogados)
+                <select name="oabUf" defaultValue="">
+                  <option value="">Selecione</option>
+                  {UFS.map((uf) => (
+                    <option key={uf} value={uf}>
+                      {uf}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="hint">
+                No teste, a validação é manual: um administrador confere os
+                dados e aprova a conta. Nada é verificado em base externa.
+              </p>
+            </ActionForm>
+            <p>
+              Já tem conta? <Link href="/entrar">Entrar</Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">Acesso</p>
+            <h1>Entrar</h1>
+            <ActionForm action={entrar} submit="Entrar">
+              <label className="field">
+                E-mail *
+                <input name="email" type="email" autoComplete="email" required />
+              </label>
+              <label className="field">
+                Senha *
+                <input name="password" type="password" autoComplete="current-password" required />
+              </label>
+            </ActionForm>
+            <p>
+              Tem convite? <Link href="/entrar?modo=cadastro">Criar conta</Link>
+            </p>
+          </>
+        )}
       </main>
-    </PublicLayout>
+    </Site>
   );
 }

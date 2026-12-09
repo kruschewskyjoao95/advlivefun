@@ -1,84 +1,64 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PublicLayout } from "../_components/public-layout";
+import { Site } from "../_components/site";
 
-export const metadata: Metadata = {
-  title: "Compliance",
-};
+export const metadata: Metadata = { title: "Compliance" };
+export const instant = false;
 
 export default function CompliancePage() {
   return (
-    <PublicLayout>
-      <main className="content-page" id="conteudo">
+    <Site>
+      <main className="page page-narrow" id="conteudo">
         <p className="eyebrow">Camada de compliance</p>
         <h1>Limites incorporados ao produto.</h1>
-        <p>
-          A fundação técnica da JurisAdv impede fluxos incompatíveis com
-          publicidade profissional informativa, sigilo e autonomia
-          contratual. Esta página é documentação de produto e não substitui
-          parecer jurídico.
+        <p className="lead">
+          As regras abaixo estão no código, não só no texto. Esta página é
+          documentação de produto e não substitui parecer jurídico.
         </p>
 
-        <h2>Publicidade</h2>
+        <h2>Publicidade e identificação</h2>
         <p>
-          A apresentação pública deve ser sóbria e informativa, sem promessa
-          de resultado, captação ativa, avaliação comercial, urgência
-          artificial, destaque pago ou ranking. O mural proposto e seus
-          textos comerciais dependem de análise jurídica específica antes do
-          lançamento.
+          Sem promessa de resultado, consulta gratuita promocional, desconto,
+          urgência artificial, destaque pago ou ranking. O feed é cronológico,
+          com filtros neutros de área, UF e cidade. A primeira abordagem passa
+          pela trava completa do Provimento 205/2021, e as respostas do
+          advogado bloqueiam promessa de resultado, desconto e urgência sem
+          impedir conversa legítima sobre fatos ou honorários. Nome completo e
+          inscrição OAB/UF do advogado são sempre exibidos na conversa (CED,
+          art. 44), e publicações fora da Seccional exibem aviso sobre inscrição
+          suplementar (Estatuto, art. 10, § 2º).
         </p>
 
-        <h2>Sigilo e privacidade</h2>
+        <h2>Sigilo e retenção curta</h2>
         <p>
-          O resumo público exige prévia e confirmação específica da pessoa.
-          Não deve conter nomes, documentos ou dados identificáveis. Cada
-          conversa é privada por participante e permanece separada das demais.
-          Texto de conversa não entra em logs, analytics ou Stripe.
+          Conversa de um para um apenas para contato inicial, sem comentários e
+          sem votos. O segundo advogado vê apenas a contagem de vagas. Texto de
+          conversa não entra em logs, o histórico expira em 90 dias e a
+          moderação nunca lê o histórico completo (em denúncia da pessoa autora,
+          vê apenas a primeira abordagem do advogado; em denúncia do advogado,
+          apenas metadados).
         </p>
 
-        <h2>Limite de contatos</h2>
+        <h2>Sem intermediação da escolha</h2>
         <p>
-          A proposta permite até duas conversas distintas por publicação. A
-          ocupação da segunda vaga remove a possibilidade de ação sem retirar
-          o cartão do mural. A implementação precisa garantir essa regra
-          inclusive sob envios simultâneos, abas antigas e repetição de
-          requisição.
+          A plataforma não gerencia disputa ou escolha entre advogados nem pune
+          a troca de canais de contato no chat. Advogado e cliente seguem o
+          atendimento e eventual contratação diretamente fora da plataforma.
         </p>
 
         <h2>Honorários</h2>
         <p>
-          Advogado e cliente contratam diretamente. A plataforma cobrará
-          somente a mensalidade própria para habilitar o início de contato. A
-          JurisAdv não vende prioridade, não reserva publicações, não retém
-          percentual, não faz repasse, não recebe depósito de honorários e não
-          usa Connect para dividir receita profissional.
+          A JurisAdv não vende prioridade, não reserva publicações, não retém
+          percentual, não faz repasse e não recebe honorários. Nesta fase não
+          há cobrança nenhuma: os créditos dos advogados são de teste, consumidos
+          ao iniciar conversa (estorno apenas manual em caso de spam ou fraude).
         </p>
-
-        <h2>Correspondências internas</h2>
-        <ul>
-          <li>
-            <strong>Publicação:</strong> prévia, confirmação de consentimento e
-            resumo minimizado antes de entrar no mural.
-          </li>
-          <li>
-            <strong>Contatos:</strong> duas vagas no máximo, transação
-            atômica e isolamento entre conversas.
-          </li>
-          <li>
-            <strong>Pagamentos:</strong> contrato de plataforma separado da
-            contratação jurídica.
-          </li>
-          <li>
-            <strong>Auditoria:</strong> eventos de consentimento, publicação e
-            moderação sem duplicar o conteúdo protegido.
-          </li>
-        </ul>
 
         <h2>Fontes normativas oficiais</h2>
         <ul>
           <li>
             <a href="https://www.oab.org.br/Content/pdf/novo-ced.pdf">
-              Código de Ética e Disciplina da OAB — arts. 39 a 45 e 48 a 54
+              Código de Ética e Disciplina da OAB
             </a>
           </li>
           <li>
@@ -87,21 +67,25 @@ export default function CompliancePage() {
             </a>
           </li>
           <li>
-            <Link href="/privacidade">
-              Política inicial de privacidade e minimização de dados
-            </Link>
+            <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">
+              Lei Geral de Proteção de Dados
+            </a>
+          </li>
+          <li>
+            <Link href="/privacidade">Política de privacidade</Link>
           </li>
         </ul>
 
         <div className="notice">
           <p>
-            A mensalidade, o mural e a limitação a dois contatos precisam ser
-            avaliados em conjunto. Controles técnicos não substituem parecer
-            da assessoria jurídica, validação da OAB competente, DPO e
-            responsável técnico por dados.
+            O feed, o limite de dois contatos e a primeira abordagem pelo
+            advogado dependem de revisão jurídica em conjunto antes de qualquer
+            piloto. Controles técnicos não substituem parecer da assessoria
+            jurídica, consulta ao TED, encarregado e responsável técnico por
+            dados.
           </p>
         </div>
       </main>
-    </PublicLayout>
+    </Site>
   );
 }

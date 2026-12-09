@@ -1,60 +1,76 @@
 import type { Metadata } from "next";
-import { PublicLayout } from "../_components/public-layout";
+import Link from "next/link";
+import { Site } from "../_components/site";
 
-export const metadata: Metadata = {
-  title: "Privacidade",
-};
+export const metadata: Metadata = { title: "Privacidade" };
+export const instant = false;
 
 export default function PrivacyPage() {
   return (
-    <PublicLayout>
-      <main className="content-page" id="conteudo">
+    <Site>
+      <main className="page page-narrow" id="conteudo">
         <p className="eyebrow">Privacidade por desenho</p>
-        <h1>Coletar menos. Compartilhar somente com finalidade.</h1>
+        <h1>Coletar menos. Mostrar só o necessário.</h1>
+
+        <h2>Cadastro e validação</h2>
         <p>
-          Nesta fase inicial, a JurisAdv coleta apenas os dados fornecidos no
-          cadastro de acesso antecipado: nome, e-mail, tipo de perfil, cidade,
-          área de interesse e consentimento. A finalidade é informar sobre a
-          evolução do acesso à plataforma, escolher a cidade e a área da
-          primeira turma e convidar para entrevistas de validação. Cidade e
-          área não descrevem nenhum caso e não são tornados públicos.
+          Para entrar, a pessoa informa nome, e-mail, CPF e telefone; o
+          advogado informa também número e UF da OAB. CPF e telefone servem
+          apenas para validação e segurança e não aparecem no feed nem na
+          conversa. Nome completo e número/UF da OAB do advogado são exibidos
+          ao destinatário nas conversas, em cumprimento ao art. 44 do Código de
+          Ética e Disciplina. Nesta fase de teste a validação é manual e nada é
+          consultado em base externa. Ao encerrar a conta, os dados de cadastro
+          são apagados.
         </p>
 
-        <h2>Dados de casos jurídicos</h2>
+        <h2>Publicação</h2>
         <p>
-          A publicação proposta armazenará, de forma separada, um resumo
-          autorizado para o mural e o eventual contexto privado de uma
-          conversa. O resumo não deve incluir nomes de pessoas, CPF, números de
-          processo, documentos ou outros identificadores. Conversas precisam
-          de autenticação, autorização por participante, retenção definida e
-          registro mínimo de acessos excepcionais.
+          O resumo público tem área, cidade/UF e até 300 caracteres, com
+          identificadores bloqueados. Ele é visível apenas para advogados
+          aprovados. Denunciada, a publicação sai do feed até a revisão, e o
+          autor recebe um aviso genérico, sem saber quem denunciou.
         </p>
 
-        <h2>Pagamentos</h2>
+        <h2>Conversas</h2>
         <p>
-          A Stripe processará a mensalidade proposta para habilitar o início
-          de contato. Dados de cartão são enviados diretamente à Stripe e não
-          devem ser recebidos pela aplicação. Texto de casos e conversas não
-          deve entrar em metadados de cobrança; honorários não transitam pela
-          plataforma.
+          Cada conversa é lida somente pela pessoa e por aquele advogado, e
+          serve apenas para o contato inicial (detalhes sensíveis e contratação
+          devem seguir fora da plataforma). A outra conversa da mesma publicação
+          é invisível. Para preservar o sigilo profissional, a moderação nunca
+          lê o histórico completo: em denúncia da pessoa autora, acessa apenas
+          a primeira abordagem do advogado; em denúncia do advogado, apenas
+          metadados — todo acesso fica registrado na auditoria.
         </p>
 
-        <h2>Direitos e retenção</h2>
+        <h2>Avisos</h2>
         <p>
-          A lista de acesso antecipado deve manter os dados apenas enquanto
-          necessária para este contato e ser expurgada ou anonimizada ao fim
-          da finalidade. A versão de produção precisa informar prazo,
-          controlador, canal para direitos e bases legais aplicáveis.
+          Os avisos não trazem conteúdo do caso, nome ou trecho de mensagem:
+          apenas que há uma atualização e o caminho para entrar.
+        </p>
+
+        <h2>Retenção</h2>
+        <p>
+          Conversas ficam por até 90 dias a partir da última mensagem (com
+          aviso 15 dias antes da exclusão), salvo denúncia pendente ou ordem
+          judicial (legal hold). Publicações removidas saem do feed na hora. Ao
+          encerrar a conta, os dados de exibição e validação são apagados e as
+          publicações saem do feed.
         </p>
 
         <div className="notice">
           <p>
-            Esta é uma política inicial de engenharia. O mural e as conversas
-            não entrarão em produção sem revisão jurídica, definição de
-            retenção, canal para titulares e ensaio de exclusão e incidente.
+            Esta é uma política de engenharia para a fase de teste. A versão de
+            produção precisa informar controlador, encarregado, bases legais,
+            prazo e canal para direitos dos titulares, e depende de revisão
+            jurídica.
           </p>
         </div>
+
+        <p>
+          <Link href="/compliance">Política de compliance</Link>
+        </p>
       </main>
-    </PublicLayout>
+    </Site>
   );
 }

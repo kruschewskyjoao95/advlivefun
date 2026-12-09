@@ -36,6 +36,13 @@
       "when": 1796252446220,
       "tag": "0004_publicacoes_conversas",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796431722057,
+      "tag": "0005_thick_kid_colt",
+      "breakpoints": true
     }
   ]
 }

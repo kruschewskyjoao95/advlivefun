@@ -1,28 +1,58 @@
-export const COMPLIANCE_POLICY_VERSION = "oab-publicidade-v1";
+export const COMPLIANCE_POLICY_VERSION = "oab-publicidade-v3";
 
-const prohibitedExpressions = [
+// Vale tanto na 1ª abordagem quanto nas respostas do advogado:
+// promessa de resultado, desconto/promoção, urgência e autoengrandecimento.
+const replyProhibitedExpressions = [
   /\bgarant(?:imos|ido|ida|e)\b/i,
-  /\b\d+\s?%\s*(?:de\s*)?(?:sucesso|ganhos?)\b/i,
+  /\b\d+\s?%\s*(?:de\s*)?(?:sucesso|ganhos?|certeza|êxito|exito)\b/i,
   /\b(?:ganhamos|vencemos)\s+(?:todos?|qualquer)/i,
+  /\bcausa\s+ganha\b/i,
   /\b(?:desconto|promo[cç][aã]o|menor\s+pre[cç]o)\b/i,
   /\b(?:ligue\s+agora|contrate\s+agora|vagas\s+limitadas)\b/i,
   /\b(?:melhor|n[ºo]\.?1|n[uú]mero\s+um)\s+(?:advogad|profissional)/i,
+];
+
+// Vale apenas na 1ª abordagem / perfil público (evita bloquear termos legítimos
+// de atendimento como "justiça gratuita", "R$ 5000" ou "parcelamento do débito").
+const firstApproachProhibitedExpressions = [
+  /\b(?:consulta|atendimento|an[aá]lise|avalia[cç][aã]o|orienta[cç][aã]o|servi[cç]o)\s+gratuit[oa]s?\b/i,
+  /\b(?:gr[aá]tis|sem\s+custo|sem\s+compromisso)\b/i,
+  /\bparcela(?:mos|mento\s+d[eo]s?\s+honor[aá]rios)\b/i,
+  /\b(?:ad\s+exitum|s[oó]\s+paga\s+se\s+ganhar)\b/i,
+];
+
+const prohibitedExpressions = [
+  ...replyProhibitedExpressions,
+  ...firstApproachProhibitedExpressions,
 ];
 
 export type ProfileComplianceResult =
   | { approved: true; violations: [] }
   | { approved: false; violations: string[] };
 
-export function validateInformativeProfile(
+function checkExpressions(
   text: string,
+  expressions: readonly RegExp[],
 ): ProfileComplianceResult {
-  const violations = prohibitedExpressions
+  const violations = expressions
     .filter((expression) => expression.test(text))
     .map(() => "O texto contém linguagem promocional ou promessa vedada.");
 
   return violations.length === 0
     ? { approved: true, violations: [] }
     : { approved: false, violations: [...new Set(violations)] };
+}
+
+/** Validação rígida para perfil público e primeira abordagem (Provimento 205/2021). */
+export function validateInformativeProfile(
+  text: string,
+): ProfileComplianceResult {
+  return checkExpressions(text, prohibitedExpressions);
+}
+
+/** Validação para respostas do advogado no chat privado (não bloqueia conversa sobre honorários ou valores do caso). */
+export function validateLawyerReply(text: string): ProfileComplianceResult {
+  return checkExpressions(text, replyProhibitedExpressions);
 }
 
 export type ChargePurpose = "platform_subscription" | "legal_fees";

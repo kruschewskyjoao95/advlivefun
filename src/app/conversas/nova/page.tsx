@@ -1,84 +1,76 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { MAX_CONTACTS } from "@/lib/rules";
+import { activeActor } from "@/modules/access/session";
+import { getFeedPost } from "@/modules/publications";
+import { ActionForm } from "../../_components/form";
+import { Site } from "../../_components/site";
+import { iniciarConversa } from "../../actions";
 
-import { Suspense, FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { PublicLayout } from "../../_components/public-layout";
+export const metadata: Metadata = { title: "Iniciar conversa", robots: { index: false } };
+export const instant = false;
 
-function Start() {
-  const router = useRouter();
-  const publication = useSearchParams().get("publicacao") ?? "";
-  const [status, setStatus] = useState("");
-  const [sending, setSending] = useState(false);
+export default async function NewConversationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ publicacao?: string }>;
+}) {
+  const actor = await activeActor();
+  if (actor.role !== "lawyer") redirect("/");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSending(true);
-    setStatus("");
-
-    const message = String(
-      new FormData(event.currentTarget).get("message") ?? "",
-    );
-    try {
-      const response = await fetch("/api/conversas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ publicationId: publication, message }),
-      });
-      const payload = (await response.json()) as { id?: string; message: string };
-      if (!response.ok) throw new Error(payload.message);
-      router.replace(`/conversas/${payload.id}`);
-    } catch (error) {
-      setStatus(
-        error instanceof Error ? error.message : "Não foi possível enviar.",
-      );
-      setSending(false);
-    }
-  }
+  const { publicacao } = await searchParams;
+  const post = publicacao ? await getFeedPost(actor.id, publicacao) : null;
+  if (!post || post.status !== "active" || post.mine) redirect("/");
+  if (MAX_CONTACTS - Number(post.contacts) <= 0) redirect("/");
+  const otherUf = !!actor.oabUf && post.uf !== actor.oabUf;
 
   return (
-    <main className="content-page" id="conteudo">
-      <p className="eyebrow">Advogado</p>
-      <h1>Primeira mensagem.</h1>
-      <p>Apresente-se sem prometer resultado e sem linguagem promocional.</p>
+    <Site>
+      <main className="page page-narrow" id="conteudo">
+        <p className="eyebrow">Advogado(a)</p>
+        <h1>Primeira mensagem</h1>
+        <section className="post">
+          <p className="post-meta">
+            {post.area} · {post.city}/{post.uf}
+          </p>
+          <p className="post-summary">{post.summary}</p>
+        </section>
 
-      <form className="form-shell" method="post" onSubmit={handleSubmit}>
-        <div className="field">
-          <label htmlFor="message">Mensagem *</label>
-          <textarea
-            id="message"
-            name="message"
-            rows={6}
-            minLength={2}
-            maxLength={2000}
-            required
-          />
-        </div>
-        <button
-          className="button button-primary"
-          type="submit"
-          disabled={sending}
-        >
-          {sending ? "Enviando…" : "Iniciar conversa"}
-        </button>
-        <p
-          className="form-status"
-          data-error={!!status}
-          role="status"
-          aria-live="polite"
-        >
-          {status}
+        {otherUf && (
+          <p className="notice">
+            Esta publicação é de {post.uf}, fora da sua Seccional principal (
+            {actor.oabUf}). Atuação judicial habitual acima de 5 causas/ano em
+            outro estado exige inscrição suplementar (Estatuto da OAB, art. 10,
+            § 2º).
+          </p>
+        )}
+
+        <section className="notice">
+          <h2>Antes de enviar</h2>
+          <ul>
+            <li>Apresente-se com sobriedade; seu nome completo e número da OAB serão exibidos ao destinatário.</li>
+            <li>Sem preço, gratuidade, desconto, promessa de resultado ou linguagem promocional (Provimento 205/2021).</li>
+            <li>A conversa serve para o contato inicial: você pode combinar livremente o atendimento fora da plataforma.</li>
+            <li>
+              Enviar a primeira mensagem consome 1 dos seus {actor.credits}{" "}
+              créditos de teste em definitivo (estorno apenas manual em caso de
+              spam, fraude ou identidade falsa).
+            </li>
+          </ul>
+        </section>
+
+        <ActionForm action={iniciarConversa} submit="Iniciar conversa">
+          <input type="hidden" name="publicationId" value={post.id} />
+          <label className="field">
+            Mensagem *
+            <textarea name="message" rows={6} minLength={2} maxLength={2000} required />
+          </label>
+        </ActionForm>
+        <p>
+          <Link href="/">Voltar ao feed</Link>
         </p>
-      </form>
-    </main>
-  );
-}
-
-export default function StartPage() {
-  return (
-    <PublicLayout>
-      <Suspense fallback={null}>
-        <Start />
-      </Suspense>
-    </PublicLayout>
+      </main>
+    </Site>
   );
 }

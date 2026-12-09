@@ -4,18 +4,28 @@ import {
   findIdentifiers,
   identifierViolation,
   validateInformativeProfile,
+  validateLawyerReply,
 } from "./compliance";
 
 describe("compliance de publicidade", () => {
-  test("aceita informação profissional sóbria", () => {
+  test("aceita informação profissional sóbria e frases legítimas de atendimento", () => {
     expect(
       validateInformativeProfile(
         "Advogada inscrita na OAB, com atuação em direito contratual.",
       ),
     ).toEqual({ approved: true, violations: [] });
+    expect(
+      validateInformativeProfile("Você pode pedir justiça gratuita no seu caso.").approved,
+    ).toBe(true);
+    expect(
+      validateInformativeProfile("A indenização pode chegar a R$ 5000 pelo que descreveu.").approved,
+    ).toBe(true);
+    expect(
+      validateInformativeProfile("Dá para pedir o parcelamento do débito.").approved,
+    ).toBe(true);
   });
 
-  test("rejeita promessa e apelo mercadológico", () => {
+  test("rejeita promessa, consulta gratuita e apelo mercadológico na primeira abordagem", () => {
     expect(
       validateInformativeProfile(
         "Garantimos resultado com desconto. Contrate agora.",
@@ -24,6 +34,36 @@ describe("compliance de publicidade", () => {
       approved: false,
       violations: ["O texto contém linguagem promocional ou promessa vedada."],
     });
+    expect(
+      validateInformativeProfile("Ofereço consulta gratuita para avaliar seu caso.").approved,
+    ).toBe(false);
+    expect(
+      validateInformativeProfile("Causa ganha, só paga se ganhar e parcelamos em 10x.").approved,
+    ).toBe(false);
+    expect(
+      validateInformativeProfile("Podemos conversar sobre honorários ad exitum.").approved,
+    ).toBe(false);
+  });
+
+  test("nas respostas privadas permite discutir honorários e bloqueia promessa, desconto e urgência", () => {
+    expect(
+      validateLawyerReply("Podemos conversar sobre honorários ad exitum.").approved,
+    ).toBe(true);
+    expect(
+      validateLawyerReply("Você pode pedir justiça gratuita no seu caso.").approved,
+    ).toBe(true);
+    expect(
+      validateLawyerReply("A indenização pode chegar a R$ 5000 pelo que descreveu.").approved,
+    ).toBe(true);
+    expect(
+      validateLawyerReply("Dá para pedir o parcelamento do débito.").approved,
+    ).toBe(true);
+    expect(validateLawyerReply("É causa ganha, garantimos 100% de sucesso.").approved).toBe(
+      false,
+    );
+    expect(validateLawyerReply("Fecho com desconto se você contratar agora.").approved).toBe(
+      false,
+    );
   });
 });
 
