@@ -7,7 +7,7 @@ const source = (path: string) =>
 
 describe("cadastro de interesse", () => {
   test("envia exatamente os campos que a API valida", async () => {
-    const page = await source("src/app/cadastro/page.tsx");
+    const page = await source("src/app/cadastro/form.tsx");
     const formFields = [...page.matchAll(/ name="(\w+)"/g)].map((m) => m[1]);
 
     expect([...new Set(formFields)].sort()).toEqual(
@@ -17,19 +17,26 @@ describe("cadastro de interesse", () => {
 });
 
 describe("páginas públicas", () => {
-  test("a landing demonstra só estados abstratos, sem caso inventado", async () => {
-    const page = await source("src/app/page.tsx");
+  test("a landing e o feed só mostram estados abstratos, sem caso inventado", async () => {
+    const [landing, feed] = await Promise.all([
+      source("src/app/page.tsx"),
+      source("src/app/_components/feed.tsx"),
+    ]);
 
-    expect(page).toContain("Limite de contatos atingido");
-    expect(page).not.toMatch(/fict[ií]ci|exemplo/i);
+    expect(feed).toContain("Limite de contatos atingido");
+    expect(landing).not.toMatch(/fict[ií]ci|exemplo/i);
+    expect(feed).not.toMatch(/fict[ií]ci|exemplo/i);
   });
 
-  test("o mural em limite atingido não oferece ação", async () => {
-    const page = await source("src/app/mural/page.tsx");
-    const limited = page.slice(page.indexOf('title: "Dois contatos"'), page.indexOf("export default"));
+  test("a navegação pública não revela o painel", async () => {
+    const site = await source("src/app/_components/site.tsx");
 
-    expect(limited).toContain("Limite de contatos atingido");
-    expect(limited).not.toContain("open: true");
-    expect(page).not.toMatch(/fict[ií]ci|exemplo/i);
+    expect(site).not.toContain("/admin");
+  });
+
+  test("o feed é só do advogado: sem comentários e sem votos", async () => {
+    const feed = await source("src/app/_components/feed.tsx");
+
+    expect(feed).not.toMatch(/coment[áa]rio|voto|curtir/i);
   });
 });

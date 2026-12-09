@@ -12,10 +12,20 @@ está em [`ROADMAP.md`](ROADMAP.md); as decisões detalhadas estão em
 
 ## Estado do projeto
 
-O repositório contém landing page, cadastro nacional de interesse, persistência
-PostgreSQL com Drizzle e correção de logging seguro no endpoint de cadastro.
-Não existe checkout ou cobrança real; tampouco autenticação, mural,
-verificação OAB, mensagens ou saldo de contatos.
+O repositório contém a mecânica de teste local revisada para conformidade
+OAB/LGPD (partindo de [`docs/redesignwithmatt.md`](docs/redesignwithmatt.md),
+com remoção dos excessos éticos e de sigilo): landing page, lista de interesse,
+cadastro por convite com validação manual, feed cronológico do advogado (com
+filtro de área, UF e cidade e aviso de inscrição suplementar para outra UF),
+publicação minimizada (até 300 caracteres), conversas de um para um apenas para
+contato inicial (com nome completo e OAB/UF do advogado visíveis, trava completa
+do Provimento 205/2021 na primeira abordagem e bloqueio de promessa/desconto/urgência
+nas respostas, sem botão de escolha nem punição por troca de contato), créditos
+de teste consumidos ao iniciar conversa (sem devolução automática por falta de
+resposta), retenção curta de 90 dias, moderação que nunca lê o histórico completo
+e painel `/admin`.
+Não existe checkout ou cobrança real; tampouco verificação real de OAB, CPF ou
+telefone, envio de e-mail, comentários, votos ou página de detalhe do post.
 
 A conta Stripe ainda não foi criada. Integração futura depende da conta,
 produtos/preços, portal e webhook, além da aprovação jurídica e de privacidade.
@@ -45,6 +55,23 @@ docker compose up -d postgres   # opcional: PostgreSQL na porta 55432
 bun run db:push
 bun dev
 ```
+
+## Operação do teste
+
+```bash
+# dois acessos de administração (admin e admincliente); as senhas aparecem uma vez
+bun --env-file=.env.local scripts/seed-admin.ts
+
+# 10 casos fictícios para desenhar o feed; --limpar remove tudo
+bun --env-file=.env.local scripts/seed-casos-ficticios.ts
+bun --env-file=.env.local scripts/seed-casos-ficticios.ts --limpar
+
+# roteiro ponta a ponta contra o banco local; apaga o que criou
+bun --env-file=.env.local scripts/roteiro-teste.ts
+```
+
+O cadastro exige `CONVITE_TESTE` no ambiente (veja `.env.example`). Sem a
+variável, o cadastro fica fechado.
 
 ## Verificações
 

@@ -36,6 +36,47 @@ PostgreSQL versionado com Drizzle e teste de não vazamento no cadastro. Ainda
 não existem autenticação, mural, verificação OAB, checkout, endpoint Stripe,
 persistência idempotente de eventos, saldo de contatos ou conversas.
 
+**Identidade para teste — iniciada em 2/12/2026.** A pedido do responsável, a
+Etapa 2 começou antes dos gates para permitir teste local: login por e-mail e
+senha com Better Auth, papel `client`/`lawyer` escolhido no cadastro e página
+`/conta`. A senha substitui o link mágico do ADR 0001 por decisão do
+responsável em 2/12/2026, para simplificar o teste. Isso não autoriza receber
+caso real nem cobrar; os gates continuam valendo. Pendentes do ADR 0001: rate
+limiting, recuperação de senha, RLS, CPF/HMAC, verificação OAB e papéis
+internos.
+
+**Redesign em teste local — iniciado em 4/12/2026 e enxugado em 9/12/2026.** A
+interface implementa a mecânica de feed do advogado (prévia de até 300
+caracteres, conversa de um para um, créditos de teste e painel `/admin`), mas
+em 9/12/2026 foram removidos excessos do [docs/redesignwithmatt.md](docs/redesignwithmatt.md)
+que aumentavam o risco perante a OAB e o sigilo profissional:
+
+- removidos o botão “Escolher este advogado” (descarte mediado) e a punição/suspensão
+  por troca de telefone, e-mail ou links no chat — a conversa serve para o contato
+  inicial e as partes podem seguir livremente fora da plataforma;
+- removida a devolução automática de crédito por falta de resposta em 7 dias:
+  o crédito é consumido ao iniciar a conversa e a vaga nunca reabre (estorno
+  apenas manual por spam, fraude ou identidade falsa);
+- reduzida a retenção das conversas de 5 anos para **90 dias** (com aviso 15
+  dias antes da exclusão, alinhado à seção de retenção deste roadmap) e limitada
+  a leitura de denúncias no `/admin` para nunca expor o histórico completo
+  (apenas a 1ª abordagem quando denunciada pela pessoa autora; apenas metadados
+  quando denunciada pelo advogado);
+- estendida a trava do Provimento 205/2021 de forma calibrada (trava completa
+  na primeira abordagem; nas respostas privadas do advogado, bloqueio apenas de
+  promessa de resultado, desconto e urgência, sem impedir termos legítimos como
+  “justiça gratuita”, valores do caso ou conversa sobre honorários), corrigida
+  a exibição obrigatória de nome completo e OAB/UF (CED, art. 44) e adicionado
+  filtro de UF + aviso de inscrição suplementar (Estatuto, art. 10, § 2º).
+
+Este enxugamento remove excessos de risco, mas **não elimina o risco central**
+(crédito pago por contato + abordagem iniciada pelo advogado) nem dispensa o
+parecer sobre CDC — inclusive quanto à regra de crédito sem estorno por falta
+de resposta quando houver cobrança real. Continua sendo teste local com contas
+convidadas: não recebe caso real, não cobra e não substitui os gates desta
+etapa. Verificação real de OAB, CPF e telefone, envio de e-mail, WhatsApp e
+cobrança continuam fora do escopo.
+
 ### Ponto de retomada — 2026-11-20
 
 O projeto está na **Etapa 1 · Validação**, aguardando aprendizado externo; não
@@ -59,7 +100,7 @@ Pendências para concluir a Etapa 1:
 3. registrar revisão de privacidade, incluindo base legal, minimização,
    retenção e RIPD quando aplicável;
 4. registrar revisão de segurança do desenho e dos testes existentes;
-5. decidir a UF/área da turma assistida e transformar o aprendizado nos
+5. decidir a cidade/área da turma assistida e transformar o aprendizado nos
    critérios de entrada da Etapa 2.
 
 O próximo trabalho de código, quando os quatro itens anteriores permitirem,
@@ -195,8 +236,10 @@ sem intermediação. Nenhum caso real antecipa essa decisão.
 
 A visão e o cadastro de interesse atendem todo o Brasil. A taxonomia pode
 medir todas as áreas, inclusive criminal, como “cobertura em expansão”, mas o
-piloto assistido deve liberar somente uma combinação de UF e área escolhida
-por oferta e demanda observadas.
+piloto assistido deve liberar somente uma combinação de cidade e área
+escolhida por oferta e demanda observadas. As primeiras 15 cidades candidatas
+são as 10 maiores do Brasil mais Salvador, Feira de Santana, Vitória da
+Conquista, Camaçari e Juazeiro.
 
 Criminal não entra no primeiro piloto. Antes de uma expansão futura, deve
 aparecer com volume recorrente de demanda, existir oferta verificada
@@ -212,11 +255,11 @@ mas não equivale a encaminhamento, diagnóstico ou triagem jurídica automátic
    CPF não é credencial de login: é solicitado no onboarding, validado no
    nível de identidade aprovado para o MVP e armazenado por HMAC/hash para
    deduplicação. Apenas maiores de 18 anos publicam no MVP.
-2. **Preparar a publicação.** A pessoa escolhe área e UF e escreve um resumo
-   curto. CPF, telefone, número de processo, documento e outro identificador
-   são bloqueados em posts, mensagens e campos livres, com a categoria
-   indicada e o valor ocultado. Esses padrões continuam permitidos apenas no
-   campo próprio de onboarding.
+2. **Preparar a publicação.** A pessoa escolhe área, UF e cidade — UF e
+   cidade obrigatórios — e escreve um resumo curto. CPF, telefone, número de
+   processo, documento e outro identificador são bloqueados em posts,
+   mensagens e campos livres, com a categoria indicada e o valor ocultado.
+   Esses padrões continuam permitidos apenas no campo próprio de onboarding.
 3. **Conferir o alcance.** A prévia reproduz o cartão do mural. A pessoa
    confirma especificamente que o resumo será acessível aos advogados
    autenticados, verificados e elegíveis para a UF e a categoria. O sistema
@@ -396,8 +439,8 @@ de conteúdo. Cada módulo expõe resultado testável por sua interface.
 
 ### Dados mínimos
 
-- `case_publications`: autora, área, UF, resumo público, estado, versão do
-  consentimento, publicação, retirada e retenção;
+- `case_publications`: autora, área, UF, cidade, resumo público, estado,
+   versão do consentimento, publicação, retirada e retenção;
 - `case_contacts`: publicação, advogado, vaga `1|2`, com unicidade em
   `(publication_id, slot)` e `(publication_id, lawyer_id)`;
 - `conversations`: participantes, origem, estado e timestamps;
@@ -448,7 +491,7 @@ nome, e-mail, resumo, mensagem, token ou parâmetros de erro com dados pessoais.
 | 4 · Assinatura | Stripe 5/10/25, rollover 2×, portal, webhook, idempotência e reconciliação. | Adesão, renovação, falha, cancelamento, upgrade, downgrade, evento repetido e fora de ordem mantêm saldo e direitos corretos. |
 | 5 · Contato concorrente | Módulo `Contact`, duas vagas, débito e primeira mensagem atômicos. | Três abordagens simultâneas criam duas conversas. Duplo clique cria uma. Falha e retirada concorrente desfazem débito/vaga. |
 | 6 · Conversas | Duas caixas privadas, envio, resposta, denúncia, congelamento e encerramento. | Terceira conta não lista, lê, envia nem recebe atualizações; nenhuma conversa cruza com a outra vaga. |
-| 7 · Piloto assistido | Convite para uma UF/área escolhida por dados, acompanhamento operacional e renovação. | Gates cumulativos abaixo são atendidos antes de ampliar. |
+| 7 · Piloto assistido | Convite para uma cidade/área escolhida por dados, acompanhamento operacional e renovação. | Gates cumulativos abaixo são atendidos antes de ampliar. |
 
 ## Gate de expansão
 
